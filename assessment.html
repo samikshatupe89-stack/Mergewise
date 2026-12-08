@@ -30,7 +30,7 @@ var cues=[
 {module:'M5',term:'Change',re:/\b(change management|training|resistance|communication|employee participation|strike|staff integration|human resources|HR integration|employee exit|leadership support|collective bargaining|voluntary retirement)\b/gi}
 ];
 var storeKey='mergewise-v3-draft';
-var make=()=>({banks:['',''],doc:[],evidence:[],scores:{},culture:{},activities:[],coord:{score:'',ids:[]},change:{},resistance:[],comment:'',updated:new Date().toISOString()});
+var make=()=>({banks:['',''],doc:[],evidence:[],scores:{},culture:{},activities:[],coord:{score:'',ids:[]},change:{},resistance:{},comment:'',updated:new Date().toISOString()});
 var data;try{data=JSON.parse(localStorage.getItem(storeKey))||make()}catch(e){data=make()}
 var step=0,activeModule='M1';
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]})}
@@ -76,7 +76,7 @@ document.addEventListener('change',async function(e){var t=e.target;
 if(t.id==='files'){var files=Array.from(t.files||[]),bank=Number(document.getElementById('docBank').value),source=document.getElementById('docType').value,date=document.getElementById('docDate').value,el=document.getElementById('uploadState');if(!files.length)return;el.style.display='block';el.textContent='Reading documents locally...';var count=0;for(var f of files){try{count+=await readFile(f,bank,source,date)}catch(err){toast(f.name+': '+err.message)}}persist();el.textContent='Extracted '+count+' candidate excerpts. Review and accept them in Step 3.';draw();toast('Document processing complete. '+count+' suggestions awaiting human review.');return}
 if(t.dataset.field!==undefined){var x=data.evidence[Number(t.dataset.e)];if(x){x[t.dataset.field]=t.value;persist();}return}
 if(t.dataset.score!==undefined){var key=t.dataset.score;data.scores[key]=data.scores[key]||{};data.scores[key].n=t.value?Number(t.value):null;persist();return}
-if(t.classList.contains('evSelect')){var key=t.closest('[data-bank]')?null:null;var group=t.closest('.assessrow');if(group){var index=Array.from(document.querySelectorAll('.assessrow')).indexOf(group),bank=Number(t.dataset.bank);var k=bank+'-'+index;data.scores[k]=data.scores[k]||{};data.scores[k].id=t.value;persist()}return}
+if(t.classList.contains('evSelect')){var holder=t.closest('[data-activity-id]');if(holder){data.activities[Number(holder.dataset.activityId)].id=t.value;persist();return}var group=t.closest('.assessrow');if(group){var index=Array.from(document.querySelectorAll('.assessrow')).indexOf(group),bank=Number(t.dataset.bank);var k=bank+'-'+index;data.scores[k]=data.scores[k]||{};data.scores[k].id=t.value;persist()}return}
 if(t.dataset.why!==undefined){data.scores[t.dataset.why]=data.scores[t.dataset.why]||{};data.scores[t.dataset.why].why=t.value;persist();return}
 if(t.dataset.activityName!==undefined||t.dataset.activityType!==undefined){var i=Number(t.dataset.activityName??t.dataset.activityType);data.activities[i][t.dataset.activityName!==undefined?'name':'type']=t.value;persist();return}
 if(t.id==='coordScore'){data.coord.score=t.value;persist();return}if(t.id==='coordId'){data.coord.id=t.value;persist();return}
